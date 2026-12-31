@@ -10,16 +10,6 @@
   "createdAt": 1
  },
  {
-  "id": "a2",
-  "name": "دليلك للكتب",
-  "desc": "متجر كتب",
-  "icon": "book",
-  "type": "app",
-  "version": "1.0",
-  "link": "",
-  "createdAt": 2
- },
- {
   "id": "item-1798734099072",
   "name": "كيبورد",
   "desc": "تطبيق كيبورد",
