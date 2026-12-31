@@ -38,15 +38,5 @@
   "version": "1.0",
   "link": "",
   "createdAt": 9
- },
- {
-  "id": "p5",
-  "name": "منصة التدقيق والتنسيق",
-  "desc": "تدقيق وتنسيق كتب",
-  "icon": "doc",
-  "type": "platform",
-  "version": "1.0",
-  "link": "",
-  "createdAt": 11
  }
 ]
