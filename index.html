@@ -1,0 +1,649 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0B62D6">
+<title>منصتي</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-title" content="منصتي">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{background:#F2F5FB}
+body{font-family:'Cairo',system-ui,sans-serif;background:#F2F5FB;color:#101828;-webkit-font-smoothing:antialiased}
+.page{max-width:480px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column;padding-bottom:8px}
+.top{display:flex;align-items:center;gap:10px;padding:20px 16px 0}
+.brand{width:46px;height:46px;border-radius:50%;object-fit:cover;display:block;flex:0 0 auto;background:#070811;
+ box-shadow:0 5px 14px rgba(16,24,40,.20),0 0 0 1px rgba(16,24,40,.05)}
+.who b{display:block;font-size:15px;font-weight:900}
+.who span{display:block;font-size:10.5px;color:#667085;margin-top:1px}
+.bell{position:relative;margin-inline-start:auto;width:36px;height:36px;border-radius:12px;background:#fff;display:grid;place-items:center;
+ color:#475467;box-shadow:0 2px 7px rgba(16,24,40,.08);border:0;cursor:pointer}
+.bell svg{width:18px;height:18px}
+.bell i{display:none;position:absolute;top:7px;left:8px;width:7px;height:7px;border-radius:50%;background:#E5342B;border:1.5px solid #fff}
+.bell.has i{display:block}
+.seg{display:flex;gap:4px;margin:14px 16px 0;padding:4px;background:#E6ECF6;border-radius:14px}
+.seg button{flex:1;height:34px;display:flex;align-items:center;justify-content:center;gap:6px;border-radius:11px;border:0;
+ background:transparent;font-family:inherit;font-size:12px;font-weight:900;color:#5B6B84;cursor:pointer}
+.seg button.on{background:#fff;color:#0B62D6;box-shadow:0 2px 6px rgba(16,24,40,.09)}
+.seg span{font-size:13px;font-weight:900;background:#D6E1F2;color:#41556F;padding:0 10px;border-radius:999px;line-height:19px}
+.seg button.on span{background:#0B62D6;color:#fff}
+.upd{margin:12px 16px 0;display:none;align-items:center;gap:9px;padding:10px 11px;border-radius:15px;color:#fff;
+ background:linear-gradient(135deg,#2C7BF2,#0B4FC0);box-shadow:0 9px 20px rgba(11,79,192,.22)}
+.upd.show{display:flex}
+.upd .uic{width:30px;height:30px;flex:0 0 auto;border-radius:10px;background:rgba(255,255,255,.18);display:grid;place-items:center}
+.upd .uic svg{width:17px;height:17px}
+.upd b{display:block;font-size:12px;font-weight:900}
+.upd p{font-size:9.5px;opacity:.86;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:170px}
+.upd button{margin-inline-start:auto;height:28px;padding:0 11px;border:0;border-radius:9px;background:#fff;color:#0B4FC0;
+ font-family:inherit;font-size:11px;font-weight:900;white-space:nowrap;cursor:pointer}
+main{flex:1;padding:13px 16px 0}
+.sechead{display:flex;align-items:baseline;gap:7px;margin:0 2px 8px;scroll-margin-top:12px}
+.sechead h2{font-size:13.5px;font-weight:900;color:#101828}
+.sechead span{font-size:10px;color:#8A94A6;font-weight:600}
+.sechead em{margin-inline-start:auto;font-size:10.5px;font-weight:900;color:#0B62D6;font-style:normal;cursor:pointer}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.card{position:relative;display:flex;flex-direction:column;padding:10px;border-radius:16px;background:#fff;
+ box-shadow:0 3px 12px rgba(16,24,40,.07)}
+.card.fresh{box-shadow:0 0 0 2px #0B62D6,0 6px 16px rgba(11,98,214,.22)}
+.ic{width:27px;height:27px;border-radius:9px;display:grid;place-items:center;color:#0B62D6;background:#E9F1FF;overflow:hidden}
+.ic svg{width:16px;height:16px}
+.ic img{width:100%;height:100%;object-fit:cover}
+.card h3{font-size:11.5px;font-weight:900;line-height:1.2;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card p{font-size:10px;color:#7C8798;margin-top:5px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.btns{display:flex;gap:5px;margin-top:auto;padding-top:8px}
+.btns button{flex:1;height:25px;border-radius:8px;font-family:inherit;font-size:10.5px;font-weight:900;border:1px solid transparent;cursor:pointer}
+.b1{background:#0B62D6;color:#fff;box-shadow:0 3px 8px rgba(11,98,214,.24)}
+.b2{background:#EFF4FE;color:#0B62D6}
+.badge{position:absolute;top:-7px;inset-inline-end:8px;font-size:8px;font-weight:900;color:#fff;background:#0B62D6;
+ padding:2.5px 7px;border-radius:999px;white-space:nowrap;box-shadow:0 3px 8px rgba(11,98,214,.35);z-index:2}
+.plats{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.pcard{display:flex;align-items:center;gap:7px;padding:5px 8px;border-radius:12px;background:#fff;border:1px solid #E7ECF5;min-height:39px;position:relative}
+.pic{width:23px;height:23px;flex:0 0 auto;border-radius:7px;display:grid;place-items:center;color:#6B4BE0;background:#F0ECFF;overflow:hidden}
+.pic svg{width:14px;height:14px}
+.pic img{width:100%;height:100%;object-fit:cover}
+.pt{min-width:0;flex:1}
+.pcard h3{font-size:11px;font-weight:900;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pcard p{font-size:9.2px;color:#8A94A6;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.open{flex:0 0 auto;height:23px;padding:0 9px;border-radius:7px;border:1px solid #C9DBF8;background:#F5F9FF;color:#0B62D6;
+ font-family:inherit;font-size:10px;font-weight:900;cursor:pointer}
+.wide{grid-column:1 / -1}
+.pcard .badge{top:-6px;inset-inline-end:auto;inset-inline-start:8px;font-size:7.5px}
+.empty{padding:26px 10px;text-align:center;font-size:11.5px;color:#8A94A6;line-height:1.8}
+.foot{display:flex;align-items:center;justify-content:center;gap:7px;padding:14px 0 10px;font-size:9.5px;color:#98A2B3}
+.foot .dot{width:3px;height:3px;border-radius:50%;background:#B7C0CF;display:inline-block}
+.adminlink{margin:0 auto 18px;display:block;background:none;border:0;font-family:inherit;font-size:10px;font-weight:700;color:#AEB6C4;cursor:pointer;text-decoration:underline}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(20px);background:#101828;color:#fff;
+ font-size:11.5px;font-weight:700;padding:9px 15px;border-radius:11px;opacity:0;pointer-events:none;transition:.25s;z-index:60;max-width:88vw;text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+/* لوحة المشرف */
+.sheet{position:fixed;inset:0;background:#F2F5FB;z-index:50;display:none;flex-direction:column;overflow-y:auto}
+.sheet.show{display:flex}
+.sheet .bar{position:sticky;top:0;background:#fff;display:flex;align-items:center;gap:10px;padding:14px 16px;
+ border-bottom:1px solid #E7ECF5;z-index:2}
+.sheet .bar h2{font-size:15px;font-weight:900}
+.sheet .bar button{margin-inline-start:auto;background:#EFF4FE;color:#0B62D6;border:0;border-radius:9px;height:30px;padding:0 12px;
+ font-family:inherit;font-size:11.5px;font-weight:900;cursor:pointer}
+.sheet .body{padding:16px;max-width:480px;width:100%;margin:0 auto}
+.field{margin-bottom:11px}
+.field label{display:block;font-size:11px;font-weight:800;color:#475467;margin-bottom:5px}
+.field input,.field select,.field textarea{width:100%;border:1px solid #DCE3EE;border-radius:11px;background:#fff;
+ font-family:inherit;font-size:12.5px;font-weight:600;color:#101828;padding:9px 11px;outline:none}
+.field input:focus,.field select:focus{border-color:#0B62D6}
+.field textarea{resize:none;height:46px}
+.btn{width:100%;height:42px;border-radius:12px;border:0;background:#0B62D6;color:#fff;font-family:inherit;font-size:13px;font-weight:900;cursor:pointer}
+.btn.ghost{background:#EFF4FE;color:#0B62D6}
+.btn.danger{background:#FDECEC;color:#C22B22}
+.btn.sm{height:32px;font-size:11.5px;border-radius:9px;width:auto;padding:0 12px}
+.row{display:flex;align-items:center;gap:8px;background:#fff;border-radius:13px;padding:9px 11px;margin-bottom:8px;border:1px solid #E7ECF5}
+.row .ic{width:26px;height:26px;flex:0 0 auto}
+.row .t{min-width:0;flex:1}
+.row .t b{display:block;font-size:12px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .t span{font-size:9.5px;color:#8A94A6}
+.row .acts{display:flex;gap:5px;flex:0 0 auto}
+.row .acts button{border:0;border-radius:8px;height:27px;padding:0 9px;font-family:inherit;font-size:10.5px;font-weight:900;cursor:pointer}
+.hint{background:#FFF7E6;border:1px solid #FFE1A8;color:#7A5200;font-size:11px;font-weight:700;line-height:1.8;
+ padding:10px 12px;border-radius:12px;margin-bottom:12px;word-break:break-all}
+.err{color:#C22B22;font-size:11.5px;font-weight:800;margin-top:8px;min-height:16px}
+.icons{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.icons button{aspect-ratio:1;border:1.5px solid #E7ECF5;border-radius:10px;background:#fff;color:#0B62D6;display:grid;place-items:center;cursor:pointer}
+.icons button svg{width:17px;height:17px}
+.icons button.on{border-color:#0B62D6;background:#EFF4FE}
+.icons img{width:100%;height:100%;object-fit:cover;border-radius:8px}
+.types{display:flex;gap:6px}
+.types button{flex:1;height:36px;border-radius:10px;border:1.5px solid #E7ECF5;background:#fff;font-family:inherit;
+ font-size:12px;font-weight:900;color:#5B6B84;cursor:pointer}
+.types button.on{border-color:#0B62D6;background:#EFF4FE;color:#0B62D6}
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="top">
+    <img class="brand" src="logo.png" alt="">
+    <div class="who"><b id="brandName">منصتي</b><span>كل برامجي ومنصاتي</span></div>
+    <button class="bell" id="bell" aria-label="التحديثات">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M18 8a6 6 0 1 0-12 0c0 6-2 7-2 7h16s-2-1-2-7"/><path d="M10.3 20a2 2 0 0 0 3.4 0"/></svg>
+      <i></i>
+    </button>
+  </div>
+
+  <div class="seg">
+    <button class="on" data-go="apps">برامج <span id="cApps">٠</span></button>
+    <button data-go="plats">منصات <span id="cPlats">٠</span></button>
+  </div>
+
+  <div class="upd" id="upd">
+    <div class="uic">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="9"/><path d="M12 7.5v8"/><path d="M8.5 12l3.5 3.5 3.5-3.5"/></svg>
+    </div>
+    <div><b id="updTitle">فيه تحديث جديد</b><p id="updNames"></p></div>
+    <button id="updBtn">حدّث الكل</button>
+  </div>
+
+  <main>
+    <div class="sechead" id="secApps"><h2>برامج</h2><span>ثبّت على شاشتك أو حمّل</span></div>
+    <div class="grid" id="gridApps"></div>
+    <div class="empty" id="emptyApps" style="display:none">لسه مفيش برامج هنا</div>
+
+    <div class="sechead" id="secPlats" style="margin-top:16px"><h2>منصات</h2><span>تفتح من المتصفح</span></div>
+    <div class="plats" id="gridPlats"></div>
+    <div class="empty" id="emptyPlats" style="display:none">لسه مفيش منصات هنا</div>
+  </main>
+
+  <div class="foot">اضغط «افتح» والمنصة تشتغل على طول<span class="dot"></span>مفيش تحميل</div>
+  <button class="adminlink" id="adminOpen">دخول المشرف</button>
+</div>
+
+<!-- لوحة المشرف -->
+<div class="sheet" id="sheet">
+  <div class="bar"><h2 id="sheetTitle">لوحة المشرف</h2><button id="sheetClose">رجوع</button></div>
+  <div class="body">
+
+    <div id="loginBox">
+      <div class="field"><label>الإيميل</label><input id="email" type="email" inputmode="email" autocomplete="username" dir="ltr"></div>
+      <div class="field"><label>الباسورد</label><input id="pass" type="password" autocomplete="current-password" dir="ltr"></div>
+      <button class="btn" id="loginBtn">دخول</button>
+      <div class="err" id="loginErr"></div>
+    </div>
+
+    <div id="notStaff" style="display:none">
+      <div class="hint">الحساب ده مش مسجّل كمشرف. خُد الكود اللي تحت وضيفه في Firebase في مجموعة <b>staff</b> كمستند جديد بالاسم ده بالظبط، وبعدها اعمل تحديث للصفحة.</div>
+      <div class="hint" id="uidBox" style="text-align:center;font-size:13px"></div>
+      <button class="btn ghost" id="copyUid">انسخ الكود</button>
+      <div style="height:8px"></div>
+      <button class="btn ghost" id="logout1">خروج</button>
+    </div>
+
+    <div id="panel" style="display:none">
+      <div style="display:flex;gap:8px;margin-bottom:12px">
+        <button class="btn" id="addBtn" style="flex:1">إضافة جديد</button>
+        <button class="btn ghost" id="seedBtn" style="flex:1;display:none">حط البرامج الجاهزة</button>
+      </div>
+      <div id="adminList"></div>
+      <div style="height:6px"></div>
+      <button class="btn ghost" id="logout2">خروج</button>
+    </div>
+
+    <div id="editor" style="display:none">
+      <div class="field"><label>النوع</label>
+        <div class="types"><button data-type="app" class="on">برنامج</button><button data-type="platform">منصة</button></div>
+      </div>
+      <div class="field"><label>الاسم</label><input id="fName" maxlength="40" placeholder="مثال: أثر"></div>
+      <div class="field"><label>الوصف في سطر</label><input id="fDesc" maxlength="60" placeholder="مثال: تطبيق كتابة اجتماعي"></div>
+      <div class="field"><label>الأيقونة</label>
+        <div class="icons" id="iconPicker"></div>
+      </div>
+      <div class="field"><label>أو لينك صورة للأيقونة (اختياري)</label><input id="fIconUrl" dir="ltr" placeholder="https://..."></div>
+      <div class="field"><label id="fLinkLabel">لينك ملف التحميل</label><input id="fLink" dir="ltr" placeholder="https://..."></div>
+      <div class="field"><label>رقم الإصدار</label><input id="fVersion" dir="ltr" placeholder="1.0" maxlength="12"></div>
+      <button class="btn" id="saveBtn">حفظ</button>
+      <div style="height:8px"></div>
+      <button class="btn danger" id="delBtn" style="display:none">حذف</button>
+      <div style="height:8px"></div>
+      <button class="btn ghost" id="cancelBtn">إلغاء</button>
+      <div class="err" id="saveErr"></div>
+    </div>
+
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ===== اسم المنصة =====
+   الاسم بيتقرا من manifest.json (سطر "name") — غيّره من هناك وبس،
+   والصفحة وعنوان التاب واسم الأيقونة على الموبايل كلهم بيتغيروا معاه. */
+(function () {
+  var FALLBACK = 'منصتي';
+  function apply(n) {
+    n = (n || '').trim();
+    if (!n) return;
+    document.title = n;
+    var b = document.getElementById('brandName');
+    if (b) b.textContent = n;
+    var m = document.querySelector('meta[name="apple-mobile-web-app-title"]');
+    if (m) m.setAttribute('content', n);
+  }
+  apply(FALLBACK);
+  fetch('manifest.json').then(function (r) { return r.json(); })
+    .then(function (mf) { apply(mf && mf.name); }).catch(function () {});
+})();
+</script>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getFirestore, collection, doc, onSnapshot, setDoc, deleteDoc, serverTimestamp, query, orderBy, getDoc }
+  from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut }
+  from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyDz52mztOMez1DuAd0g8Njf2XfEGffRW5U",
+  authDomain: "sarahni-d5eb8.firebaseapp.com",
+  projectId: "sarahni-d5eb8",
+  storageBucket: "sarahni-d5eb8.firebasestorage.app",
+  messagingSenderId: "289115852949",
+  appId: "1:289115852949:web:f26497654a6851123d8b9c"
+};
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+const auth = getAuth(app);
+
+/* ============ أيقونات جاهزة ============ */
+const P = {
+  pen: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
+  book: '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>',
+  globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c3 3.6 3 14.4 0 18-3-3.6-3-14.4 0-18z"/>',
+  key: '<circle cx="8" cy="8" r="3.6"/><path d="M10.6 10.6L20 20"/><path d="M16.6 16.6L19 14.2"/><path d="M14.2 14.2l1.4 1.4"/>',
+  cap: '<path d="M2.5 9L12 4.5 21.5 9 12 13.5z"/><path d="M6.5 11.2V16c0 1.6 2.5 3 5.5 3s5.5-1.4 5.5-3v-4.8"/>',
+  mic: '<rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3.5"/>',
+  library: '<path d="M3 21h18"/><path d="M5 21V8l7-4 7 4v13"/><path d="M10 21v-6h4v6"/>',
+  layers: '<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>',
+  spark: '<path d="M12 3l2.2 5.8L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.2z"/>',
+  bag: '<path d="M6 8h12l1.2 13H4.8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>',
+  doc: '<rect x="4" y="3" width="16" height="18" rx="2.5"/><path d="M8 8h8M8 12h8M8 16h5"/>',
+  play: '<rect x="3" y="4" width="18" height="16" rx="4"/><path d="M10 9l5 3-5 3z"/>'
+};
+function iconHTML(key, cls){
+  key = key || 'spark';
+  if (/^https?:\/\//i.test(key)) return '<div class="' + cls + '"><img src="' + key.replace(/"/g,'') + '" alt=""></div>';
+  const path = P[key] || P.spark;
+  return '<div class="' + cls + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" ' +
+         'stroke-linecap="round" stroke-linejoin="round">' + path + '</svg></div>';
+}
+
+/* ============ الحالة ============ */
+let ITEMS = [];
+let SEEN = {};
+try { SEEN = JSON.parse(localStorage.getItem('hub_seen') || '{}') || {}; } catch(e){ SEEN = {}; }
+function saveSeen(){ try { localStorage.setItem('hub_seen', JSON.stringify(SEEN)); } catch(e){} }
+
+function cmpVersion(a, b){
+  const A = String(a||'').split('.'), B = String(b||'').split('.');
+  const n = Math.max(A.length, B.length);
+  for (let i = 0; i < n; i++){
+    const x = parseInt(A[i] || '0', 10) || 0, y = parseInt(B[i] || '0', 10) || 0;
+    if (x > y) return 1;
+    if (x < y) return -1;
+  }
+  return 0;
+}
+function isNew(it){
+  const v = String(it.version || '1');
+  if (!(it.id in SEEN)) return false;
+  return cmpVersion(v, SEEN[it.id]) > 0;
+}
+function acknowledge(it){
+  SEEN[it.id] = String(it.version || '1');
+  saveSeen();
+}
+
+/* ============ العرض ============ */
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+function arNum(n){
+  const d = '٠١٢٣٤٥٦٧٨٩';
+  return String(n).replace(/\d/g, x => d[+x]);
+}
+function updText(n){
+  if (n === 1) return 'فيه تحديث جديد';
+  if (n === 2) return 'فيه تحديثين جديدين';
+  if (n >= 3 && n <= 10) return 'فيه ' + arNum(n) + ' تحديثات جديدة';
+  return 'فيه ' + arNum(n) + ' تحديث جديد';
+}
+
+function render(){
+  // أول زيارة لأي عنصر: نحفظ إصداره من غير شارة
+  let changed = false;
+  ITEMS.forEach(it => { if (!(it.id in SEEN)) { SEEN[it.id] = String(it.version || '1'); changed = true; } });
+  if (changed) saveSeen();
+
+  const apps = ITEMS.filter(i => i.type !== 'platform');
+  const plats = ITEMS.filter(i => i.type === 'platform');
+
+  $('cApps').textContent = arNum(apps.length);
+  $('cPlats').textContent = arNum(plats.length);
+
+  $('gridApps').innerHTML = apps.map(it => {
+    const badge = isNew(it) ? '<span class="badge">فيه تحديث جديد</span>' : '';
+    return '<article class="card' + (isNew(it) ? ' fresh' : '') + '" data-id="' + it.id + '">' + badge +
+      iconHTML(it.icon, 'ic') +
+      '<h3>' + esc(it.name) + '</h3><p>' + esc(it.desc || '') + '</p>' +
+      '<div class="btns"><button class="b1" data-act="install" data-id="' + it.id + '">ثبّت</button>' +
+      '<button class="b2" data-act="download" data-id="' + it.id + '">حمّل</button></div></article>';
+  }).join('');
+  $('emptyApps').style.display = apps.length ? 'none' : 'block';
+
+  $('gridPlats').innerHTML = plats.map((it, idx) => {
+    const badge = isNew(it) ? '<span class="badge">فيه تحديث جديد</span>' : '';
+    const wide = (idx === plats.length - 1 && plats.length % 2 === 1) ? ' wide' : '';
+    return '<article class="pcard' + wide + '" data-id="' + it.id + '">' + badge +
+      iconHTML(it.icon, 'pic') +
+      '<div class="pt"><h3>' + esc(it.name) + '</h3><p>' + esc(it.desc || '') + '</p></div>' +
+      '<button class="open" data-act="open" data-id="' + it.id + '">افتح</button></article>';
+  }).join('');
+  $('emptyPlats').style.display = plats.length ? 'none' : 'block';
+
+  const news = ITEMS.filter(isNew);
+  const up = $('upd');
+  if (news.length) {
+    up.classList.add('show');
+    $('updTitle').textContent = updText(news.length);
+    $('updNames').textContent = news.map(i => i.name).join(' · ');
+    $('bell').classList.add('has');
+  } else {
+    up.classList.remove('show');
+    $('bell').classList.remove('has');
+  }
+}
+
+function findItem(id){ return ITEMS.find(i => i.id === id); }
+
+/* ============ التثبيت والتحميل ============ */
+let installEvent = null;
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvent = e; });
+
+function toast(msg){
+  const t = $('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(t._h);
+  t._h = setTimeout(() => t.classList.remove('show'), 3200);
+}
+
+async function doInstall(it){
+  acknowledge(it); render();
+  if (installEvent) {
+    installEvent.prompt();
+    try { await installEvent.userChoice; } catch(e){}
+    installEvent = null;
+    return;
+  }
+  if (window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone) {
+    toast('المنصة متثبتة على شاشتك بالفعل');
+    return;
+  }
+  toast('افتح قائمة المتصفح ⋮ واختار «إضافة إلى الشاشة الرئيسية»');
+}
+function doDownload(it){
+  acknowledge(it); render();
+  if (!it.link) { toast('مفيش لينك تحميل للبرنامج ده لسه'); return; }
+  window.open(it.link, '_blank');
+}
+function doOpen(it){
+  acknowledge(it); render();
+  if (!it.link) { toast('مفيش لينك للمنصة دي لسه'); return; }
+  window.open(it.link, '_blank');
+}
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-act]');
+  if (b) {
+    const it = findItem(b.dataset.id);
+    if (!it) return;
+    if (b.dataset.act === 'install') doInstall(it);
+    else if (b.dataset.act === 'download') doDownload(it);
+    else if (b.dataset.act === 'open') doOpen(it);
+  }
+  const g = e.target.closest('[data-go]');
+  if (g) {
+    const target = g.dataset.go === 'plats' ? 'secPlats' : 'secApps';
+    document.getElementById(target).scrollIntoView({behavior:'smooth', block:'start'});
+  }
+});
+
+/* سهم السويتش بيتحرك مع السكرول */
+const secApps = $('secApps'), secPlats = $('secPlats');
+if ('IntersectionObserver' in window) {
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(en => {
+      if (en.isIntersecting) {
+        const isPlats = en.target.id === 'secPlats';
+        document.querySelectorAll('.seg button').forEach(btn => btn.classList.toggle('on', (btn.dataset.go === 'plats') === isPlats));
+      }
+    });
+  }, {rootMargin:'-45% 0px -45% 0px'});
+  io.observe(secApps); io.observe(secPlats);
+}
+$('bell').addEventListener('click', () => {
+  const news = ITEMS.filter(isNew);
+  if (!news.length) { toast('مفيش تحديثات جديدة'); return; }
+  const el = document.querySelector('[data-id="' + news[0].id + '"]');
+  if (el) el.scrollIntoView({behavior:'smooth', block:'center'});
+});
+$('updBtn').addEventListener('click', () => {
+  const news = ITEMS.filter(isNew);
+  if (!news.length) return;
+  const el = document.querySelector('[data-id="' + news[0].id + '"]');
+  if (el) el.scrollIntoView({behavior:'smooth', block:'center'});
+});
+
+/* ============ قراءة البيانات ============ */
+const itemsCol = collection(db, 'hub_items');
+onSnapshot(itemsCol,
+  snap => {
+    ITEMS = snap.docs.map(d => Object.assign({id: d.id}, d.data()));
+    const stamp = x => x.createdAt && x.createdAt.toMillis ? x.createdAt.toMillis()
+                     : (typeof x.createdAt === 'number' ? x.createdAt : 0);
+    ITEMS.sort((a, b) => {
+      const d = stamp(a) - stamp(b);
+      return d !== 0 ? d : String(a.name || '').localeCompare(String(b.name || ''), 'ar');
+    });
+    render();
+    if ($('sheet').classList.contains('show') && auth.currentUser && isStaff && $('panel').style.display !== 'none') showList();
+  },
+  err => {
+    console.error(err);
+    $('emptyApps').style.display = 'block';
+    $('emptyApps').textContent = 'مش قادرين نجيب البيانات دلوقتي. لو لسه منشرتش قواعد فايربيز، انشرها وبعدين اعمل تحديث للصفحة';
+  }
+);
+
+/* ============ لوحة المشرف ============ */
+let isStaff = false;
+let editingId = null;
+let chosenIcon = 'spark';
+let chosenType = 'app';
+
+function openSheet(){ $('sheet').classList.add('show'); showList(); }
+function closeSheet(){ $('sheet').classList.remove('show'); showList(); }
+$('adminOpen').addEventListener('click', openSheet);
+$('sheetClose').addEventListener('click', closeSheet);
+
+function showLogin(){ $('loginBox').style.display='block'; $('notStaff').style.display='none'; $('panel').style.display='none'; $('editor').style.display='none'; $('sheetTitle').textContent='لوحة المشرف'; }
+function showList(){
+  if (!auth.currentUser) { showLogin(); return; }
+  if (!isStaff) { $('loginBox').style.display='none'; $('panel').style.display='none'; $('editor').style.display='none';
+    $('notStaff').style.display='block'; $('uidBox').textContent = auth.currentUser.uid; $('sheetTitle').textContent='لوحة المشرف'; return; }
+  $('loginBox').style.display='none'; $('notStaff').style.display='none'; $('editor').style.display='none'; $('panel').style.display='block';
+  $('sheetTitle').textContent='لوحة المشرف';
+  $('seedBtn').style.display = ITEMS.length ? 'none' : 'block';
+  $('adminList').innerHTML = ITEMS.length ? ITEMS.map(it =>
+    '<div class="row">' + iconHTML(it.icon, 'ic') +
+    '<div class="t"><b>' + esc(it.name) + '</b><span>' + (it.type === 'platform' ? 'منصة' : 'برنامج') +
+    ' · إصدار ' + esc(it.version || '1') + '</span></div>' +
+    '<div class="acts"><button data-edit="' + it.id + '" style="background:#EFF4FE;color:#0B62D6">تعديل</button>' +
+    '<button data-del="' + it.id + '" style="background:#FDECEC;color:#C22B22">حذف</button></div></div>'
+  ).join('') : '<div class="empty">لسه مفيش حاجة. اضغط «إضافة جديد» أو «حط البرامج الجاهزة»</div>';
+}
+
+$('adminList').addEventListener('click', async e => {
+  const ed = e.target.closest('[data-edit]'), dl = e.target.closest('[data-del]');
+  if (ed) { const it = findItem(ed.dataset.edit); if (it) openEditor(it); }
+  if (dl) {
+    const it = findItem(dl.dataset.del);
+    if (it && confirm('تحذف «' + it.name + '»؟')) {
+      try { await deleteDoc(doc(db, 'hub_items', it.id)); toast('اتحذف'); }
+      catch(err){ console.error(err); toast('مش قادر أحذف — جرب تاني'); }
+    }
+  }
+});
+
+function openEditor(it){
+  editingId = it ? it.id : null;
+  chosenType = it ? (it.type === 'platform' ? 'platform' : 'app') : 'app';
+  chosenIcon = it && it.icon && !/^https?:/i.test(it.icon) ? it.icon : 'spark';
+  $('fName').value = it ? it.name : '';
+  $('fDesc').value = it ? (it.desc || '') : '';
+  $('fIconUrl').value = it && it.icon && /^https?:/i.test(it.icon) ? it.icon : '';
+  $('fLink').value = it ? (it.link || '') : '';
+  $('fVersion').value = it ? (it.version || '1') : '1';
+  document.querySelectorAll('.types button').forEach(b => b.classList.toggle('on', b.dataset.type === chosenType));
+  paintIcons();
+  $('fLinkLabel').textContent = chosenType === 'platform' ? 'لينك الفتح' : 'لينك ملف التحميل';
+  $('delBtn').style.display = it ? 'block' : 'none';
+  $('saveErr').textContent = '';
+  $('panel').style.display = 'none';
+  $('editor').style.display = 'block';
+  $('sheetTitle').textContent = it ? 'تعديل' : 'إضافة جديد';
+}
+
+function paintIcons(){
+  $('iconPicker').innerHTML = Object.keys(P).map(k =>
+    '<button data-icon="' + k + '" class="' + (k === chosenIcon ? 'on' : '') + '">' +
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' +
+    P[k] + '</svg></button>').join('');
+}
+$('iconPicker').addEventListener('click', e => {
+  const b = e.target.closest('[data-icon]');
+  if (!b) return;
+  chosenIcon = b.dataset.icon;
+  $('fIconUrl').value = '';
+  paintIcons();
+});
+document.querySelectorAll('.types button').forEach(b => b.addEventListener('click', () => {
+  chosenType = b.dataset.type;
+  document.querySelectorAll('.types button').forEach(x => x.classList.toggle('on', x === b));
+  $('fLinkLabel').textContent = chosenType === 'platform' ? 'لينك الفتح' : 'لينك ملف التحميل';
+}));
+
+$('addBtn').addEventListener('click', () => openEditor(null));
+$('cancelBtn').addEventListener('click', showList);
+
+$('saveBtn').addEventListener('click', async () => {
+  const name = $('fName').value.trim();
+  const desc = $('fDesc').value.trim();
+  const link = $('fLink').value.trim();
+  const version = ($('fVersion').value.trim() || '1');
+  const urlIcon = $('fIconUrl').value.trim();
+  if (!name) { $('saveErr').textContent = 'اكتب اسم البرنامج أو المنصة'; return; }
+  if (link && !/^https?:\/\//i.test(link)) { $('saveErr').textContent = 'اللينك لازم يبدأ بـ https://'; return; }
+  if (urlIcon && !/^https?:\/\//i.test(urlIcon)) { $('saveErr').textContent = 'لينك الصورة لازم يبدأ بـ https://'; return; }
+  const icon = urlIcon || chosenIcon;
+  $('saveErr').textContent = '';
+  try {
+    if (editingId) {
+      await setDoc(doc(db, 'hub_items', editingId), {
+        name, desc, icon, link, version, type: chosenType
+      }, {merge: true});
+    } else {
+      const id = 'item-' + Date.now();
+      await setDoc(doc(db, 'hub_items', id), {
+        name, desc, icon, link, version, type: chosenType, createdAt: serverTimestamp()
+      });
+    }
+    toast('اتحفظ');
+    showList();
+  } catch(err){
+    console.error(err);
+    $('saveErr').textContent = 'مش قادر أحفظ — اتأكد إنك داخل بحساب المشرف';
+  }
+});
+
+$('delBtn').addEventListener('click', async () => {
+  if (!editingId) return;
+  const it = findItem(editingId);
+  if (!confirm('تحذف «' + (it ? it.name : '') + '»؟')) return;
+  try { await deleteDoc(doc(db, 'hub_items', editingId)); toast('اتحذف'); showList(); }
+  catch(err){ console.error(err); $('saveErr').textContent = 'مش قادر أحذف — جرب تاني'; }
+});
+
+/* البرامج الجاهزة */
+const SEED = [
+  {name:'أثر', desc:'تطبيق كتابة اجتماعي', icon:'pen', type:'app', version:'1.0', link:''},
+  {name:'دليلك للكتب', desc:'متجر كتب', icon:'book', type:'app', version:'1.0', link:''},
+  {name:'لغات العالم', desc:'تعليم لغات', icon:'globe', type:'app', version:'1.0', link:''},
+  {name:'ملاك زايد', desc:'كورسات بمفاتيح', icon:'key', type:'app', version:'1.0', link:''},
+  {name:'برنامج المبادرة', desc:'كورسات', icon:'cap', type:'app', version:'1.0', link:''},
+  {name:'استوديو المكسيكي', desc:'تسجيل صوت', icon:'mic', type:'app', version:'1.0', link:''},
+  {name:'مكتبة ليلك', desc:'منصة مبادرة', icon:'library', type:'platform', version:'1.0', link:''},
+  {name:'مكتبة ارتقِ', desc:'مكتبة رقمية', icon:'layers', type:'platform', version:'1.0', link:''},
+  {name:'مكتبة العنقاء', desc:'مكتبة رقمية', icon:'spark', type:'platform', version:'1.0', link:''},
+  {name:'كوجاك اللؤلؤة', desc:'موقع منتجات', icon:'bag', type:'platform', version:'1.0', link:''},
+  {name:'منصة التدقيق والتنسيق', desc:'تدقيق وتنسيق كتب', icon:'doc', type:'platform', version:'1.0', link:''}
+];
+$('seedBtn').addEventListener('click', async () => {
+  if (!confirm('هيضيف ٦ برامج و٥ منصات بالأسماء اللي في التصميم، وتقدر تعدلهم بعدها. نكمل؟')) return;
+  try {
+    let i = 0;
+    for (const s of SEED) {
+      await setDoc(doc(db, 'hub_items', 'seed-' + (++i)), Object.assign({}, s, {createdAt: serverTimestamp()}));
+    }
+    toast('تم');
+    showList();
+  } catch(err){ console.error(err); toast('مش قادر أضيف — جرب تاني'); }
+});
+
+/* تسجيل الدخول */
+$('loginBtn').addEventListener('click', async () => {
+  const email = $('email').value.trim(), pass = $('pass').value;
+  $('loginErr').textContent = '';
+  if (!email || !pass) { $('loginErr').textContent = 'اكتب الإيميل والباسورد'; return; }
+  $('loginBtn').disabled = true;
+  try { await signInWithEmailAndPassword(auth, email, pass); }
+  catch(err){
+    console.error(err);
+    $('loginErr').textContent = 'الإيميل أو الباسورد غلط';
+  }
+  $('loginBtn').disabled = false;
+});
+$('logout1').addEventListener('click', () => signOut(auth));
+$('logout2').addEventListener('click', () => signOut(auth));
+$('copyUid').addEventListener('click', async () => {
+  const uid = $('uidBox').textContent;
+  try { await navigator.clipboard.writeText(uid); toast('اتنسخ'); }
+  catch(e){ toast('علّم على الكود وانسخه بإيدك'); }
+});
+
+onAuthStateChanged(auth, async user => {
+  if (!user) { isStaff = false; showLogin(); return; }
+  try {
+    const snap = await getDoc(doc(db, 'staff', user.uid));
+    isStaff = snap.exists();
+  } catch(e){ console.error(e); isStaff = false; }
+  showList();
+});
+
+/* تسجيل السيرفس وركر */
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+}
+</script>
+</body>
+</html>
