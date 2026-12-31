@@ -30,16 +30,6 @@
   "createdAt": 3
  },
  {
-  "id": "a6",
-  "name": "استوديو المكسيكي",
-  "desc": "تسجيل صوت",
-  "icon": "mic",
-  "type": "app",
-  "version": "1.0",
-  "link": "",
-  "createdAt": 6
- },
- {
   "id": "p1",
   "name": "مكتبة ليلك",
   "desc": "منصة مبادرة",
