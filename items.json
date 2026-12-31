@@ -30,16 +30,6 @@
   "createdAt": 3
  },
  {
-  "id": "p1",
-  "name": "مكتبة ليلك",
-  "desc": "منصة مبادرة",
-  "icon": "library",
-  "type": "platform",
-  "version": "1.0",
-  "link": "",
-  "createdAt": 7
- },
- {
   "id": "p2",
   "name": "مكتبة ارتقِ",
   "desc": "مكتبة رقمية",
