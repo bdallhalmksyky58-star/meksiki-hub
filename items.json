@@ -30,16 +30,6 @@
   "createdAt": 3
  },
  {
-  "id": "a4",
-  "name": "ملاك زايد",
-  "desc": "كورسات بمفاتيح",
-  "icon": "key",
-  "type": "app",
-  "version": "1.0",
-  "link": "",
-  "createdAt": 4
- },
- {
   "id": "a5",
   "name": "برنامج المبادرة",
   "desc": "كورسات",
