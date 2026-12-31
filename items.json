@@ -28,15 +28,5 @@
   "version": "1.0",
   "link": "",
   "createdAt": 3
- },
- {
-  "id": "p3",
-  "name": "مكتبة العنقاء",
-  "desc": "مكتبة رقمية",
-  "icon": "spark",
-  "type": "platform",
-  "version": "1.0",
-  "link": "",
-  "createdAt": 9
  }
 ]
