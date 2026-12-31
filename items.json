@@ -30,16 +30,6 @@
   "createdAt": 3
  },
  {
-  "id": "a5",
-  "name": "برنامج المبادرة",
-  "desc": "كورسات",
-  "icon": "cap",
-  "type": "app",
-  "version": "1.0",
-  "link": "",
-  "createdAt": 5
- },
- {
   "id": "a6",
   "name": "استوديو المكسيكي",
   "desc": "تسجيل صوت",
