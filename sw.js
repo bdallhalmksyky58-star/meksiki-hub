@@ -1,5 +1,5 @@
 /* سيرفس وركر منصة تحديثات البرامج */
-const CACHE = 'meksiki-hub-v3';
+const CACHE = 'meksiki-hub-v4';
 const SHELL = [
   './', './index.html', './manifest.json', './items.json', './logo.png',
   './app-icon-192.png', './app-icon-512.png', './app-icon-maskable-512.png'

@@ -349,8 +349,6 @@ function render(){
 function findItem(id){ return ITEMS.find(i => i.id === id); }
 
 /* ============ التثبيت والتحميل ============ */
-let installEvent = null;
-window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvent = e; });
 
 function toast(msg){
   const t = $('toast');
@@ -360,19 +358,10 @@ function toast(msg){
   t._h = setTimeout(() => t.classList.remove('show'), 3200);
 }
 
-async function doInstall(it){
+function doInstall(it){
   acknowledge(it); render();
-  if (installEvent) {
-    installEvent.prompt();
-    try { await installEvent.userChoice; } catch(e){}
-    installEvent = null;
-    return;
-  }
-  if (window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone) {
-    toast('المنصة متثبتة على شاشتك بالفعل');
-    return;
-  }
-  toast('افتح قائمة المتصفح ⋮ واختار «إضافة إلى الشاشة الرئيسية»');
+  if (!it.link) { toast('مفيش لينك للبرنامج ده لسه'); return; }
+  window.open(it.link, '_blank');
 }
 function doDownload(it){
   acknowledge(it); render();
