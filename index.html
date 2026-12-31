@@ -164,29 +164,21 @@ main{flex:1;padding:13px 16px 0}
   <div class="bar"><h2 id="sheetTitle">لوحة المشرف</h2><button id="sheetClose">رجوع</button></div>
   <div class="body">
 
-    <div id="loginBox">
-      <div class="field"><label>الإيميل</label><input id="email" type="email" inputmode="email" autocomplete="username" dir="ltr"></div>
-      <div class="field"><label>الباسورد</label><input id="pass" type="password" autocomplete="current-password" dir="ltr"></div>
-      <button class="btn" id="loginBtn">دخول</button>
-      <div class="err" id="loginErr"></div>
-    </div>
-
-    <div id="notStaff" style="display:none">
-      <div class="hint">الحساب ده مش مسجّل كمشرف. خُد الكود اللي تحت وضيفه في Firebase في مجموعة <b>staff</b> كمستند جديد بالاسم ده بالظبط، وبعدها اعمل تحديث للصفحة.</div>
-      <div class="hint" id="uidBox" style="text-align:center;font-size:13px"></div>
-      <button class="btn ghost" id="copyUid">انسخ الكود</button>
-      <div style="height:8px"></div>
-      <button class="btn ghost" id="logout1">خروج</button>
+    <div id="connectBox">
+      <div class="hint">الدخول بحساب جيت هاب بتاعك. مفيش إيميل ولا باسورد — بس التوكن اللي عملته مرة واحدة، وبيتحفظ على الجهاز فمش هتكتبه تاني.</div>
+      <div class="field"><label>اسم الريبو</label><input id="ghRepo" dir="ltr" placeholder="username/repo" autocomplete="off"></div>
+      <div class="field"><label>GitHub Token</label><input id="ghTok" type="password" dir="ltr" placeholder="ghp_..." autocomplete="off"></div>
+      <button class="btn" id="connectBtn">تحقق ودخول</button>
+      <div class="err" id="connectErr"></div>
     </div>
 
     <div id="panel" style="display:none">
       <div style="display:flex;gap:8px;margin-bottom:12px">
         <button class="btn" id="addBtn" style="flex:1">إضافة جديد</button>
-        <button class="btn ghost" id="seedBtn" style="flex:1;display:none">حط البرامج الجاهزة</button>
       </div>
       <div id="adminList"></div>
       <div style="height:6px"></div>
-      <button class="btn ghost" id="logout2">خروج</button>
+      <button class="btn ghost" id="logout2">خروج المشرف</button>
     </div>
 
     <div id="editor" style="display:none">
@@ -236,23 +228,14 @@ main{flex:1;padding:13px 16px 0}
 </script>
 
 <script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getFirestore, collection, doc, onSnapshot, setDoc, deleteDoc, serverTimestamp, query, orderBy, getDoc }
-  from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut }
-  from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-
-const firebaseConfig = {
-  apiKey: "AIzaSyDz52mztOMez1DuAd0g8Njf2XfEGffRW5U",
-  authDomain: "sarahni-d5eb8.firebaseapp.com",
-  projectId: "sarahni-d5eb8",
-  storageBucket: "sarahni-d5eb8.firebasestorage.app",
-  messagingSenderId: "289115852949",
-  appId: "1:289115852949:web:f26497654a6851123d8b9c"
-};
-const app = initializeApp(firebaseConfig);
-const db = getFirestore(app);
-const auth = getAuth(app);
+/* ============ جيت هاب ============ */
+const GH_REPO_KEY = 'ghrepo_hub', GH_TOK_KEY = 'ghtok_hub';
+let ghToken = '', ghRepo = '';
+try { ghRepo = localStorage.getItem(GH_REPO_KEY) || ''; ghToken = localStorage.getItem(GH_TOK_KEY) || ''; } catch(e){}
+if (!ghRepo && location.hostname.endsWith('.github.io')) {
+  const r = location.pathname.split('/')[1];
+  ghRepo = location.hostname.split('.')[0] + '/' + (r || location.hostname);
+}
 
 /* ============ أيقونات جاهزة ============ */
 const P = {
@@ -445,28 +428,31 @@ $('updBtn').addEventListener('click', () => {
 });
 
 /* ============ قراءة البيانات ============ */
-const itemsCol = collection(db, 'hub_items');
-onSnapshot(itemsCol,
-  snap => {
-    ITEMS = snap.docs.map(d => Object.assign({id: d.id}, d.data()));
-    const stamp = x => x.createdAt && x.createdAt.toMillis ? x.createdAt.toMillis()
-                     : (typeof x.createdAt === 'number' ? x.createdAt : 0);
-    ITEMS.sort((a, b) => {
-      const d = stamp(a) - stamp(b);
-      return d !== 0 ? d : String(a.name || '').localeCompare(String(b.name || ''), 'ar');
-    });
-    render();
-    if ($('sheet').classList.contains('show') && auth.currentUser && isStaff && $('panel').style.display !== 'none') showList();
-  },
-  err => {
-    console.error(err);
-    $('emptyApps').style.display = 'block';
-    $('emptyApps').textContent = 'مش قادرين نجيب البيانات دلوقتي. لو لسه منشرتش قواعد فايربيز، انشرها وبعدين اعمل تحديث للصفحة';
+function stamp(x){
+  if (!x || !x.createdAt) return 0;
+  return typeof x.createdAt === 'number' ? x.createdAt : (Date.parse(x.createdAt) || 0);
+}
+function sortItems(){
+  ITEMS.sort((a, b) => {
+    const d = stamp(a) - stamp(b);
+    return d !== 0 ? d : String(a.name || '').localeCompare(String(b.name || ''), 'ar');
+  });
+}
+async function loadItems(){
+  try {
+    const r = await fetch('items.json?t=' + Date.now(), {cache: 'no-store'});
+    if (!r.ok) throw 0;
+    const j = await r.json();
+    ITEMS = Array.isArray(j) ? j : [];
+  } catch(e) {
+    ITEMS = DEFAULT_ITEMS.map(x => Object.assign({}, x));
   }
-);
+  sortItems();
+  render();
+  if ($('sheet').classList.contains('show')) showList();
+}
 
-/* ============ لوحة المشرف ============ */
-let isStaff = false;
+/* ============ لوحة المشرف (جيت هاب) ============ */
 let editingId = null;
 let chosenIcon = 'spark';
 let chosenType = 'app';
@@ -476,33 +462,117 @@ function closeSheet(){ $('sheet').classList.remove('show'); showList(); }
 $('adminOpen').addEventListener('click', openSheet);
 $('sheetClose').addEventListener('click', closeSheet);
 
-function showLogin(){ $('loginBox').style.display='block'; $('notStaff').style.display='none'; $('panel').style.display='none'; $('editor').style.display='none'; $('sheetTitle').textContent='لوحة المشرف'; }
+function showConnect(msg){
+  $('connectBox').style.display = 'block';
+  $('panel').style.display = 'none';
+  $('editor').style.display = 'none';
+  $('sheetTitle').textContent = 'دخول المشرف';
+  $('ghRepo').value = ghRepo;
+  $('ghTok').value = '';
+  $('connectErr').textContent = msg || '';
+  if (!msg) setTimeout(() => { try { $('ghTok').focus(); } catch(e){} }, 90);
+}
+
 function showList(){
-  if (!auth.currentUser) { showLogin(); return; }
-  if (!isStaff) { $('loginBox').style.display='none'; $('panel').style.display='none'; $('editor').style.display='none';
-    $('notStaff').style.display='block'; $('uidBox').textContent = auth.currentUser.uid; $('sheetTitle').textContent='لوحة المشرف'; return; }
-  $('loginBox').style.display='none'; $('notStaff').style.display='none'; $('editor').style.display='none'; $('panel').style.display='block';
-  $('sheetTitle').textContent='لوحة المشرف';
-  $('seedBtn').style.display = ITEMS.length ? 'none' : 'block';
+  if (!ghToken) { showConnect(); return; }
+  $('connectBox').style.display = 'none';
+  $('editor').style.display = 'none';
+  $('panel').style.display = 'block';
+  $('sheetTitle').textContent = 'لوحة المشرف';
   $('adminList').innerHTML = ITEMS.length ? ITEMS.map(it =>
     '<div class="row">' + iconHTML(it.icon, 'ic') +
     '<div class="t"><b>' + esc(it.name) + '</b><span>' + (it.type === 'platform' ? 'منصة' : 'برنامج') +
     ' · إصدار ' + esc(it.version || '1') + '</span></div>' +
     '<div class="acts"><button data-edit="' + it.id + '" style="background:#EFF4FE;color:#0B62D6">تعديل</button>' +
     '<button data-del="' + it.id + '" style="background:#FDECEC;color:#C22B22">حذف</button></div></div>'
-  ).join('') : '<div class="empty">لسه مفيش حاجة. اضغط «إضافة جديد» أو «حط البرامج الجاهزة»</div>';
+  ).join('') : '<div class="empty">لسه مفيش حاجة. اضغط «إضافة جديد»</div>';
 }
 
-$('adminList').addEventListener('click', async e => {
+/* --- جيت هاب --- */
+async function ghReq(path, opt){
+  const r = await fetch('https://api.github.com/repos/' + ghRepo + '/contents/' + path,
+    Object.assign({}, opt, {headers: {
+      Authorization: 'Bearer ' + ghToken,
+      Accept: 'application/vnd.github+json'
+    }}));
+  if (!r.ok && r.status !== 404) {
+    throw new Error(r.status === 401 ? 'التوكن غلط أو انتهى' : 'خطأ ' + r.status);
+  }
+  return r;
+}
+const b64utf8 = s => btoa(unescape(encodeURIComponent(s)));
+
+async function saveItems(){
+  const body = JSON.stringify(ITEMS, null, 1);
+  let sha;
+  const g = await ghReq('items.json');
+  if (g.ok) { const j = await g.json(); sha = j.sha; }
+  const r = await ghReq('items.json', {
+    method: 'PUT',
+    body: JSON.stringify({message: 'تحديث قائمة البرامج', content: b64utf8(body), sha: sha})
+  });
+  if (!r.ok) throw new Error('فشل الحفظ ' + r.status);
+}
+
+$('connectBtn').addEventListener('click', async () => {
+  const repo = $('ghRepo').value.trim().replace(/^https?:\/\/github\.com\//, '').replace(/\/+$/, '');
+  const k = $('ghTok').value.trim();
+  const err = $('connectErr'), btn = $('connectBtn');
+  err.textContent = '';
+  if (!/^[\w.-]+\/[\w.-]+$/.test(repo)) { err.textContent = 'اكتب اسم الريبو بالشكل: username/repo'; return; }
+  if (!k) { err.textContent = 'الصق التوكن'; return; }
+  btn.disabled = true; err.textContent = 'بنتحقق...';
+  try {
+    const x = await fetch('https://api.github.com/repos/' + repo,
+      {headers: {Authorization: 'Bearer ' + k, Accept: 'application/vnd.github+json'}});
+    if (x.status === 401) throw new Error('التوكن غلط أو انتهى');
+    if (x.status === 404) throw new Error('الريبو مش موجود، أو التوكن مش مديله صلاحية عليه');
+    if (!x.ok) throw new Error('خطأ ' + x.status);
+    const j = await x.json();
+    if (!j.permissions || !j.permissions.push) throw new Error('التوكن ملوش صلاحية كتابة على الريبو ده');
+    ghToken = k; ghRepo = repo;
+    try { localStorage.setItem(GH_REPO_KEY, repo); localStorage.setItem(GH_TOK_KEY, k); } catch(e){}
+    $('ghTok').value = '';
+    showList();
+  } catch(e) {
+    err.textContent = e.message === 'Failed to fetch' ? 'مفيش اتصال بالإنترنت' : e.message;
+  }
+  btn.disabled = false;
+});
+
+function authFail(){
+  ghToken = '';
+  try { localStorage.removeItem(GH_TOK_KEY); } catch(e){}
+  showConnect('التوكن مش مقبول. الصق توكن جديد');
+}
+
+$('logout2').addEventListener('click', () => {
+  ghToken = '';
+  try { localStorage.removeItem(GH_TOK_KEY); } catch(e){}
+  showConnect('خرجت المشرف، والتوكن اتمسح من الجهاز');
+});
+
+async function removeItem(id){
+  const it = findItem(id);
+  if (!it) return;
+  if (!confirm('تحذف «' + it.name + '»؟')) return;
+  const backup = ITEMS.slice();
+  ITEMS = ITEMS.filter(x => x.id !== id);
+  render();
+  try {
+    await saveItems();
+    toast('اتحذف');
+    showList();
+  } catch(e) {
+    ITEMS = backup; sortItems(); render();
+    toast('مش قادر أحذف — ' + e.message);
+  }
+}
+
+$('adminList').addEventListener('click', e => {
   const ed = e.target.closest('[data-edit]'), dl = e.target.closest('[data-del]');
   if (ed) { const it = findItem(ed.dataset.edit); if (it) openEditor(it); }
-  if (dl) {
-    const it = findItem(dl.dataset.del);
-    if (it && confirm('تحذف «' + it.name + '»؟')) {
-      try { await deleteDoc(doc(db, 'hub_items', it.id)); toast('اتحذف'); }
-      catch(err){ console.error(err); toast('مش قادر أحذف — جرب تاني'); }
-    }
-  }
+  if (dl) removeItem(dl.dataset.del);
 });
 
 function openEditor(it){
@@ -556,23 +626,26 @@ $('saveBtn').addEventListener('click', async () => {
   if (link && !/^https?:\/\//i.test(link)) { $('saveErr').textContent = 'اللينك لازم يبدأ بـ https://'; return; }
   if (urlIcon && !/^https?:\/\//i.test(urlIcon)) { $('saveErr').textContent = 'لينك الصورة لازم يبدأ بـ https://'; return; }
   const icon = urlIcon || chosenIcon;
-  $('saveErr').textContent = '';
+  const id = editingId || ('item-' + Date.now());
+  const old = findItem(id);
+  const item = {
+    id: id, name: name, desc: desc, icon: icon, link: link, version: version, type: chosenType,
+    createdAt: old && old.createdAt ? old.createdAt : Date.now()
+  };
+  const backup = ITEMS.slice();
+  const i = ITEMS.findIndex(x => x.id === id);
+  if (i >= 0) ITEMS[i] = item; else ITEMS.push(item);
+  sortItems(); render();
+  $('saveErr').textContent = 'بنحفظ على جيت هاب...';
   try {
-    if (editingId) {
-      await setDoc(doc(db, 'hub_items', editingId), {
-        name, desc, icon, link, version, type: chosenType
-      }, {merge: true});
-    } else {
-      const id = 'item-' + Date.now();
-      await setDoc(doc(db, 'hub_items', id), {
-        name, desc, icon, link, version, type: chosenType, createdAt: serverTimestamp()
-      });
-    }
+    await saveItems();
+    $('saveErr').textContent = '';
     toast('اتحفظ');
     showList();
-  } catch(err){
-    console.error(err);
-    $('saveErr').textContent = 'مش قادر أحفظ — اتأكد إنك داخل بحساب المشرف';
+  } catch(e) {
+    ITEMS = backup; sortItems(); render();
+    if (/401|التوكن غلط/.test(e.message)) { authFail(); return; }
+    $('saveErr').textContent = 'مش قادر أحفظ — ' + e.message;
   }
 });
 
@@ -580,65 +653,40 @@ $('delBtn').addEventListener('click', async () => {
   if (!editingId) return;
   const it = findItem(editingId);
   if (!confirm('تحذف «' + (it ? it.name : '') + '»؟')) return;
-  try { await deleteDoc(doc(db, 'hub_items', editingId)); toast('اتحذف'); showList(); }
-  catch(err){ console.error(err); $('saveErr').textContent = 'مش قادر أحذف — جرب تاني'; }
-});
-
-/* البرامج الجاهزة */
-const SEED = [
-  {name:'أثر', desc:'تطبيق كتابة اجتماعي', icon:'pen', type:'app', version:'1.0', link:''},
-  {name:'دليلك للكتب', desc:'متجر كتب', icon:'book', type:'app', version:'1.0', link:''},
-  {name:'لغات العالم', desc:'تعليم لغات', icon:'globe', type:'app', version:'1.0', link:''},
-  {name:'ملاك زايد', desc:'كورسات بمفاتيح', icon:'key', type:'app', version:'1.0', link:''},
-  {name:'برنامج المبادرة', desc:'كورسات', icon:'cap', type:'app', version:'1.0', link:''},
-  {name:'استوديو المكسيكي', desc:'تسجيل صوت', icon:'mic', type:'app', version:'1.0', link:''},
-  {name:'مكتبة ليلك', desc:'منصة مبادرة', icon:'library', type:'platform', version:'1.0', link:''},
-  {name:'مكتبة ارتقِ', desc:'مكتبة رقمية', icon:'layers', type:'platform', version:'1.0', link:''},
-  {name:'مكتبة العنقاء', desc:'مكتبة رقمية', icon:'spark', type:'platform', version:'1.0', link:''},
-  {name:'كوجاك اللؤلؤة', desc:'موقع منتجات', icon:'bag', type:'platform', version:'1.0', link:''},
-  {name:'منصة التدقيق والتنسيق', desc:'تدقيق وتنسيق كتب', icon:'doc', type:'platform', version:'1.0', link:''}
-];
-$('seedBtn').addEventListener('click', async () => {
-  if (!confirm('هيضيف ٦ برامج و٥ منصات بالأسماء اللي في التصميم، وتقدر تعدلهم بعدها. نكمل؟')) return;
+  const backup = ITEMS.slice();
+  const id = editingId;
+  ITEMS = ITEMS.filter(x => x.id !== id);
+  render();
+  $('saveErr').textContent = 'بنحذف من جيت هاب...';
   try {
-    let i = 0;
-    for (const s of SEED) {
-      await setDoc(doc(db, 'hub_items', 'seed-' + (++i)), Object.assign({}, s, {createdAt: serverTimestamp()}));
-    }
-    toast('تم');
+    await saveItems();
+    toast('اتحذف');
+    editingId = null;
     showList();
-  } catch(err){ console.error(err); toast('مش قادر أضيف — جرب تاني'); }
-});
-
-/* تسجيل الدخول */
-$('loginBtn').addEventListener('click', async () => {
-  const email = $('email').value.trim(), pass = $('pass').value;
-  $('loginErr').textContent = '';
-  if (!email || !pass) { $('loginErr').textContent = 'اكتب الإيميل والباسورد'; return; }
-  $('loginBtn').disabled = true;
-  try { await signInWithEmailAndPassword(auth, email, pass); }
-  catch(err){
-    console.error(err);
-    $('loginErr').textContent = 'الإيميل أو الباسورد غلط';
+  } catch(e) {
+    ITEMS = backup; sortItems(); render();
+    if (/401|التوكن غلط/.test(e.message)) { authFail(); return; }
+    $('saveErr').textContent = 'مش قادر أحذف — ' + e.message;
   }
-  $('loginBtn').disabled = false;
-});
-$('logout1').addEventListener('click', () => signOut(auth));
-$('logout2').addEventListener('click', () => signOut(auth));
-$('copyUid').addEventListener('click', async () => {
-  const uid = $('uidBox').textContent;
-  try { await navigator.clipboard.writeText(uid); toast('اتنسخ'); }
-  catch(e){ toast('علّم على الكود وانسخه بإيدك'); }
 });
 
-onAuthStateChanged(auth, async user => {
-  if (!user) { isStaff = false; showLogin(); return; }
-  try {
-    const snap = await getDoc(doc(db, 'staff', user.uid));
-    isStaff = snap.exists();
-  } catch(e){ console.error(e); isStaff = false; }
-  showList();
-});
+/* البرامج الجاهزة — بتظهر لو ملف items.json لسه مش موجود */
+const DEFAULT_ITEMS = [
+  {id:'a1', name:'أثر', desc:'تطبيق كتابة اجتماعي', icon:'pen', type:'app', version:'1.0', link:'', createdAt:1},
+  {id:'a2', name:'دليلك للكتب', desc:'متجر كتب', icon:'book', type:'app', version:'1.0', link:'', createdAt:2},
+  {id:'a3', name:'لغات العالم', desc:'تعليم لغات', icon:'globe', type:'app', version:'1.0', link:'', createdAt:3},
+  {id:'a4', name:'ملاك زايد', desc:'كورسات بمفاتيح', icon:'key', type:'app', version:'1.0', link:'', createdAt:4},
+  {id:'a5', name:'برنامج المبادرة', desc:'كورسات', icon:'cap', type:'app', version:'1.0', link:'', createdAt:5},
+  {id:'a6', name:'استوديو المكسيكي', desc:'تسجيل صوت', icon:'mic', type:'app', version:'1.0', link:'', createdAt:6},
+  {id:'p1', name:'مكتبة ليلك', desc:'منصة مبادرة', icon:'library', type:'platform', version:'1.0', link:'', createdAt:7},
+  {id:'p2', name:'مكتبة ارتقِ', desc:'مكتبة رقمية', icon:'layers', type:'platform', version:'1.0', link:'', createdAt:8},
+  {id:'p3', name:'مكتبة العنقاء', desc:'مكتبة رقمية', icon:'spark', type:'platform', version:'1.0', link:'', createdAt:9},
+  {id:'p4', name:'كوجاك اللؤلؤة', desc:'موقع منتجات', icon:'bag', type:'platform', version:'1.0', link:'', createdAt:10},
+  {id:'p5', name:'منصة التدقيق والتنسيق', desc:'تدقيق وتنسيق كتب', icon:'doc', type:'platform', version:'1.0', link:'', createdAt:11}
+];
+
+/* التشغيل */
+loadItems();
 
 /* تسجيل السيرفس وركر */
 if ('serviceWorker' in navigator) {

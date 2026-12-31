@@ -1,0 +1,112 @@
+[
+ {
+  "id": "a1",
+  "name": "أثر",
+  "desc": "تطبيق كتابة اجتماعي",
+  "icon": "pen",
+  "type": "app",
+  "version": "1.0",
+  "link": "",
+  "createdAt": 1
+ },
+ {
+  "id": "a2",
+  "name": "دليلك للكتب",
+  "desc": "متجر كتب",
+  "icon": "book",
+  "type": "app",
+  "version": "1.0",
+  "link": "",
+  "createdAt": 2
+ },
+ {
+  "id": "a3",
+  "name": "لغات العالم",
+  "desc": "تعليم لغات",
+  "icon": "globe",
+  "type": "app",
+  "version": "1.0",
+  "link": "",
+  "createdAt": 3
+ },
+ {
+  "id": "a4",
+  "name": "ملاك زايد",
+  "desc": "كورسات بمفاتيح",
+  "icon": "key",
+  "type": "app",
+  "version": "1.0",
+  "link": "",
+  "createdAt": 4
+ },
+ {
+  "id": "a5",
+  "name": "برنامج المبادرة",
+  "desc": "كورسات",
+  "icon": "cap",
+  "type": "app",
+  "version": "1.0",
+  "link": "",
+  "createdAt": 5
+ },
+ {
+  "id": "a6",
+  "name": "استوديو المكسيكي",
+  "desc": "تسجيل صوت",
+  "icon": "mic",
+  "type": "app",
+  "version": "1.0",
+  "link": "",
+  "createdAt": 6
+ },
+ {
+  "id": "p1",
+  "name": "مكتبة ليلك",
+  "desc": "منصة مبادرة",
+  "icon": "library",
+  "type": "platform",
+  "version": "1.0",
+  "link": "",
+  "createdAt": 7
+ },
+ {
+  "id": "p2",
+  "name": "مكتبة ارتقِ",
+  "desc": "مكتبة رقمية",
+  "icon": "layers",
+  "type": "platform",
+  "version": "1.0",
+  "link": "",
+  "createdAt": 8
+ },
+ {
+  "id": "p3",
+  "name": "مكتبة العنقاء",
+  "desc": "مكتبة رقمية",
+  "icon": "spark",
+  "type": "platform",
+  "version": "1.0",
+  "link": "",
+  "createdAt": 9
+ },
+ {
+  "id": "p4",
+  "name": "كوجاك اللؤلؤة",
+  "desc": "موقع منتجات",
+  "icon": "bag",
+  "type": "platform",
+  "version": "1.0",
+  "link": "",
+  "createdAt": 10
+ },
+ {
+  "id": "p5",
+  "name": "منصة التدقيق والتنسيق",
+  "desc": "تدقيق وتنسيق كتب",
+  "icon": "doc",
+  "type": "platform",
+  "version": "1.0",
+  "link": "",
+  "createdAt": 11
+ }
+]
