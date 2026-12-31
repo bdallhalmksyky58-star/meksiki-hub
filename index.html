@@ -117,6 +117,16 @@ main{flex:1;padding:13px 16px 0}
 .types button{flex:1;height:36px;border-radius:10px;border:1.5px solid #E7ECF5;background:#fff;font-family:inherit;
  font-size:12px;font-weight:900;color:#5B6B84;cursor:pointer}
 .types button.on{border-color:#0B62D6;background:#EFF4FE;color:#0B62D6}
+.pick{display:flex;gap:10px;align-items:center}
+.pickprev{width:62px;height:62px;border-radius:16px;background:#E9F1FF;display:grid;place-items:center;overflow:hidden;flex:0 0 auto;color:#0B62D6}
+.pickprev img{width:100%;height:100%;object-fit:cover}
+.pickprev svg{width:26px;height:26px}
+.pickcol{display:flex;flex-direction:column;gap:6px;align-items:flex-start;min-width:0}
+.picknote{font-size:10.5px;color:#8A94A6;line-height:1.5;word-break:break-all}
+.hiddenfile{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+label.btn{display:inline-flex;align-items:center;justify-content:center;text-align:center}
+.pickcol .btn{background:#fff;border:1.5px solid #0B62D6;color:#0B62D6;box-shadow:0 2px 6px rgba(11,98,214,.10);height:36px;font-size:12px}
+.status{color:#667085;font-size:11.5px;font-weight:800;margin-top:8px;min-height:16px}
 </style>
 </head>
 <body>
@@ -187,13 +197,33 @@ main{flex:1;padding:13px 16px 0}
       </div>
       <div class="field"><label>الاسم</label><input id="fName" maxlength="40" placeholder="مثال: أثر"></div>
       <div class="field"><label>الوصف في سطر</label><input id="fDesc" maxlength="60" placeholder="مثال: تطبيق كتابة اجتماعي"></div>
-      <div class="field"><label>الأيقونة</label>
+      <div class="field"><label>صورة الأيقونة</label>
+        <div class="pick">
+          <div class="pickprev" id="iconPrev"></div>
+          <div class="pickcol">
+            <input type="file" id="fIconFile" accept="image/*" class="hiddenfile">
+            <label for="fIconFile" class="btn ghost sm">اختار صورة من التليفون</label>
+            <span class="picknote" id="iconNote">من المعرض أو الكاميرا</span>
+          </div>
+        </div>
+      </div>
+      <div class="field"><label>أو أيقونة جاهزة</label>
         <div class="icons" id="iconPicker"></div>
       </div>
       <div class="field"><label>أو لينك صورة للأيقونة (اختياري)</label><input id="fIconUrl" dir="ltr" placeholder="https://..."></div>
-      <div class="field"><label id="fLinkLabel">لينك ملف التحميل</label><input id="fLink" dir="ltr" placeholder="https://..."></div>
+      <div class="field" id="fileField"><label>ملف البرنامج</label>
+        <div class="pick">
+          <div class="pickcol">
+            <input type="file" id="fFile" class="hiddenfile">
+            <label for="fFile" class="btn ghost sm">اختار ملف من التليفون</label>
+            <span class="picknote" id="fileNote">لسه مفيش ملف مختار</span>
+          </div>
+        </div>
+      </div>
+      <div class="field"><label id="fLinkLabel">أو لينك التحميل (اختياري)</label><input id="fLink" dir="ltr" placeholder="https://..."></div>
       <div class="field"><label>رقم الإصدار</label><input id="fVersion" dir="ltr" placeholder="1.0" maxlength="12"></div>
       <button class="btn" id="saveBtn">حفظ</button>
+      <div class="status" id="saveStatus"></div>
       <div style="height:8px"></div>
       <button class="btn danger" id="delBtn" style="display:none">حذف</button>
       <div style="height:8px"></div>
@@ -479,7 +509,8 @@ function showList(){
 
 /* --- جيت هاب --- */
 async function ghReq(path, opt){
-  const r = await fetch('https://api.github.com/repos/' + ghRepo + '/contents/' + path,
+  const enc = String(path).split('/').map(encodeURIComponent).join('/');
+  const r = await fetch('https://api.github.com/repos/' + ghRepo + '/contents/' + enc,
     Object.assign({}, opt, {headers: {
       Authorization: 'Bearer ' + ghToken,
       Accept: 'application/vnd.github+json'
@@ -490,6 +521,69 @@ async function ghReq(path, opt){
   return r;
 }
 const b64utf8 = s => btoa(unescape(encodeURIComponent(s)));
+
+/* --- رفع صور وملفات على جيت هاب --- */
+let ghBranch = 'main';
+const MAX_UPLOAD = 40 * 1024 * 1024;
+const rawUrl = p => 'https://raw.githubusercontent.com/' + ghRepo + '/' + ghBranch + '/' +
+  String(p).split('/').map(encodeURIComponent).join('/');
+function safeName(n){
+  const c = String(n || 'file').replace(/[^\w.\-\u0600-\u06FF]+/g, '-').replace(/-+/g, '-').replace(/^-+|-+$/g, '');
+  return c || ('file-' + Date.now());
+}
+function setStatus(t){ const el = $('saveStatus'); if (el) el.textContent = t || ''; }
+async function ghPut(path, b64, msg){
+  let sha;
+  const g = await ghReq(path);
+  if (g.ok) { const j = await g.json(); sha = j.sha; }
+  const r = await ghReq(path, {method: 'PUT', body: JSON.stringify({
+    message: msg || ('تحديث ' + path), content: b64, sha: sha
+  })});
+  if (!r.ok) {
+    if (r.status === 401) throw new Error('التوكن غلط أو انتهى');
+    if (r.status === 422) throw new Error('جيت هاب رفض الملف (ممكن يكون كبير)');
+    throw new Error('فشل الرفع (' + r.status + ')');
+  }
+}
+function fileToB64(file){
+  return new Promise((res, rej) => {
+    const fr = new FileReader();
+    fr.onload = () => res(String(fr.result).split(',')[1]);
+    fr.onerror = () => rej(new Error('مش قادر أقرا الملف'));
+    fr.readAsDataURL(file);
+  });
+}
+function shrinkImage(file, max){
+  return new Promise((res, rej) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      try {
+        let w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
+        const k = Math.min(1, max / Math.max(w, h));
+        w = Math.max(1, Math.round(w * k)); h = Math.max(1, Math.round(h * k));
+        const c = document.createElement('canvas');
+        c.width = w; c.height = h;
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, w, h);
+        ctx.drawImage(img, 0, 0, w, h);
+        URL.revokeObjectURL(url);
+        res(c.toDataURL('image/jpeg', 0.86));
+      } catch(e) { URL.revokeObjectURL(url); rej(new Error('مش قادر أجهز الصورة')); }
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); rej(new Error('الصورة مش مقروءة، جرب صورة تانية')); };
+    img.src = url;
+  });
+}
+const EMPTY_PIC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.5" cy="9.5" r="1.6"/><path d="M21 16l-5-5-6 6"/></svg>';
+function setIconPreview(src){
+  const box = $('iconPrev'); if (!box) return;
+  box.innerHTML = src ? '<img src="' + String(src).replace(/"/g, '') + '" alt="">' : EMPTY_PIC;
+}
+function setTypeUI(){
+  $('fileField').style.display = chosenType === 'platform' ? 'none' : 'block';
+  $('fLinkLabel').textContent = chosenType === 'platform' ? 'لينك الفتح (اختياري)' : 'أو لينك التحميل (اختياري)';
+}
 
 async function saveItems(){
   const body = JSON.stringify(ITEMS, null, 1);
@@ -519,6 +613,7 @@ $('connectBtn').addEventListener('click', async () => {
     if (!x.ok) throw new Error('خطأ ' + x.status);
     const j = await x.json();
     if (!j.permissions || !j.permissions.push) throw new Error('التوكن ملوش صلاحية كتابة على الريبو ده');
+    ghBranch = j.default_branch || 'main';
     ghToken = k; ghRepo = repo;
     try { localStorage.setItem(GH_REPO_KEY, repo); localStorage.setItem(GH_TOK_KEY, k); } catch(e){}
     $('ghTok').value = '';
@@ -575,7 +670,13 @@ function openEditor(it){
   $('fVersion').value = it ? (it.version || '1') : '1';
   document.querySelectorAll('.types button').forEach(b => b.classList.toggle('on', b.dataset.type === chosenType));
   paintIcons();
-  $('fLinkLabel').textContent = chosenType === 'platform' ? 'لينك الفتح' : 'لينك ملف التحميل';
+  pickedIcon = null; pickedFile = null;
+  try { $('fIconFile').value = ''; $('fFile').value = ''; } catch(e){}
+  setIconPreview(it && it.icon && /^https?:/i.test(it.icon) ? it.icon : '');
+  $('iconNote').textContent = it && it.icon && /^https?:/i.test(it.icon) ? 'دوس «اختار صورة» لو عايز تغيرها' : 'من المعرض أو الكاميرا';
+  $('fileNote').textContent = 'لسه مفيش ملف مختار';
+  setStatus('');
+  setTypeUI();
   $('delBtn').style.display = it ? 'block' : 'none';
   $('saveErr').textContent = '';
   $('panel').style.display = 'none';
@@ -599,8 +700,29 @@ $('iconPicker').addEventListener('click', e => {
 document.querySelectorAll('.types button').forEach(b => b.addEventListener('click', () => {
   chosenType = b.dataset.type;
   document.querySelectorAll('.types button').forEach(x => x.classList.toggle('on', x === b));
-  $('fLinkLabel').textContent = chosenType === 'platform' ? 'لينك الفتح' : 'لينك ملف التحميل';
+  setTypeUI();
 }));
+
+/* اختيار صورة أو ملف من التليفون */
+let pickedIcon = null, pickedFile = null;
+$('fIconFile').addEventListener('change', () => {
+  const f = $('fIconFile').files && $('fIconFile').files[0];
+  pickedIcon = f || null;
+  if (f) {
+    setIconPreview(URL.createObjectURL(f));
+    $('iconNote').textContent = f.name + ' — هيتصغر ويتحفظ مع الحفظ';
+  } else {
+    setIconPreview('');
+    $('iconNote').textContent = 'من المعرض أو الكاميرا';
+  }
+});
+$('fFile').addEventListener('change', () => {
+  const f = $('fFile').files && $('fFile').files[0];
+  pickedFile = f || null;
+  $('fileNote').textContent = f
+    ? (f.name + ' — ' + (f.size / 1048576).toFixed(1) + ' ميجا')
+    : 'لسه مفيش ملف مختار';
+});
 
 $('addBtn').addEventListener('click', () => openEditor(null));
 $('cancelBtn').addEventListener('click', showList);
@@ -614,28 +736,55 @@ $('saveBtn').addEventListener('click', async () => {
   if (!name) { $('saveErr').textContent = 'اكتب اسم البرنامج أو المنصة'; return; }
   if (link && !/^https?:\/\//i.test(link)) { $('saveErr').textContent = 'اللينك لازم يبدأ بـ https://'; return; }
   if (urlIcon && !/^https?:\/\//i.test(urlIcon)) { $('saveErr').textContent = 'لينك الصورة لازم يبدأ بـ https://'; return; }
-  const icon = urlIcon || chosenIcon;
+
   const id = editingId || ('item-' + Date.now());
   const old = findItem(id);
-  const item = {
-    id: id, name: name, desc: desc, icon: icon, link: link, version: version, type: chosenType,
-    createdAt: old && old.createdAt ? old.createdAt : Date.now()
-  };
-  const backup = ITEMS.slice();
-  const i = ITEMS.findIndex(x => x.id === id);
-  if (i >= 0) ITEMS[i] = item; else ITEMS.push(item);
-  sortItems(); render();
-  $('saveErr').textContent = 'بنحفظ على جيت هاب...';
+  let icon = urlIcon || chosenIcon;
+  let finalLink = link;
+
+  $('saveBtn').disabled = true;
+  $('saveErr').textContent = '';
   try {
+    if (pickedIcon) {
+      setStatus('بنضغط الصورة...');
+      const dataUrl = await shrinkImage(pickedIcon, 512);
+      setStatus('بنرفع الصورة على جيت هاب...');
+      const ip = 'icons/' + id + '.jpg';
+      await ghPut(ip, dataUrl.split(',')[1], 'صورة ' + name);
+      icon = rawUrl(ip);
+    }
+    if (pickedFile && chosenType !== 'platform') {
+      if (pickedFile.size > MAX_UPLOAD) {
+        throw new Error('الملف أكبر من ' + Math.round(MAX_UPLOAD / 1048576) +
+          ' ميجا، وجيت هاب مش بيقبل أكبر من كده من المتصفح. ارفعه من صفحة جيت هاب وحط اللينك في خانة اللينك');
+      }
+      setStatus('بنرفع الملف على جيت هاب... ممكن ياخد دقيقة، متقفلش الصفحة');
+      const b64 = await fileToB64(pickedFile);
+      const fp = 'files/' + safeName(pickedFile.name);
+      await ghPut(fp, b64, 'ملف ' + name);
+      finalLink = rawUrl(fp);
+    }
+
+    const item = {
+      id: id, name: name, desc: desc, icon: icon, link: finalLink, version: version, type: chosenType,
+      createdAt: old && old.createdAt ? old.createdAt : Date.now()
+    };
+    const backup = ITEMS.slice();
+    const i = ITEMS.findIndex(x => x.id === id);
+    if (i >= 0) ITEMS[i] = item; else ITEMS.push(item);
+    sortItems(); render();
+    setStatus('بنحفظ في القائمة...');
     await saveItems();
+    setStatus('');
     $('saveErr').textContent = '';
     toast('اتحفظ');
     showList();
   } catch(e) {
-    ITEMS = backup; sortItems(); render();
-    if (/401|التوكن غلط/.test(e.message)) { authFail(); return; }
-    $('saveErr').textContent = 'مش قادر أحفظ — ' + e.message;
+    if (/401|التوكن غلط/.test(e.message || '')) { authFail(); $('saveBtn').disabled = false; return; }
+    setStatus('');
+    $('saveErr').textContent = 'مش قادر أحفظ — ' + (e.message || 'جرب تاني');
   }
+  $('saveBtn').disabled = false;
 });
 
 $('delBtn').addEventListener('click', async () => {
